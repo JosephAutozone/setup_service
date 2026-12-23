@@ -1,3 +1,3 @@
-"""Finance Setup Manager v0.1: read-only project diagnostics."""
-from .core import inspect_project
-__all__ = ['inspect_project']
+from .core import inspect_project, read_manifest
+from .email_adapter import check_email, configure_email
+__all__ = ['inspect_project', 'read_manifest', 'check_email', 'configure_email']

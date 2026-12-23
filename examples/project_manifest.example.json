@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
-  "project_id": "vcb_report",
-  "project_name": "VCB List Report",
+  "project_id": "setup_email_demo",
+  "project_name": "Setup Email Demo",
   "python_version": "3.11",
   "requirements_file": "requirements.txt",
-  "modules": ["email_service", "oracle_connector", "file_manager"]
+  "modules": ["email_service"],
+  "email": {"variables_registry": "variables.example.json"}
 }

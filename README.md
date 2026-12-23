@@ -1,57 +1,63 @@
-# Finance Setup Manager V0.1
+# Finance Setup Manager V0.3
 
-**Estado:** primer entregable de diagnóstico, sin instalación ni cambios. Independiente de Email Service y de VCB List Report.
+Módulo independiente y reutilizable. Cada automatización aporta su propio manifiesto, carpeta y dependencias. **El ejemplo no es VCB List Report.**
 
-## Objetivo
+## Novedad
 
-Leer el manifiesto de una automatización, validar su estructura y mostrar qué requisitos están presentes o pendientes **sin modificar archivos**. Cada proyecto tendrá su propio manifiesto y lanzador; el motor será reutilizable.
+Adaptador opcional para Email Service que utiliza **solo su API pública**:
 
-## Requisitos
+- `--check-email`: llama `check_configuration(project_id)` sin abrir ventanas.
+- `--configure-email`: llama `configure(project_id, project_name, variable_registry=...)` para abrir la interfaz gráfica.
+- Ninguna de las dos opciones envía correos.
+- Si Email Service no está disponible en el intérprete actual, devuelve un error claro. Setup Manager no copia ni modifica los archivos internos de Email Service.
 
-- Python 3.11 (la versión objetivo se define por proyecto).
-- No requiere paquetes externos para V0.1.
-
-## Ejecución
+## Pruebas
 
 Desde la raíz de este repositorio:
 
 `py -3.11 -m unittest discover -s tests -v`
 
-Para probar el manifiesto de ejemplo (sin instalar nada):
+Diagnóstico general:
 
 `py -3.11 -m setup_manager --manifest examples/project_manifest.example.json`
 
-Para usarlo con la carpeta real de una automatización:
+Plan de dependencias sin cambios:
 
-`py -3.11 -m setup_manager --manifest "C:\ruta\proyecto\project_manifest.json" --project-root "C:\ruta\proyecto"`
+`py -3.11 -m setup_manager --manifest examples/project_manifest.example.json --dependencies`
 
-Salida estructurada para futuras interfaces:
+### Prueba real con Email Service
 
-`py -3.11 -m setup_manager --manifest examples/project_manifest.example.json --json`
+1. Asegúrate de que `finance_email_service` V1.7.1 sea importable **desde el mismo Python que ejecuta Setup Manager**. En la distribución final lo preparará el entorno virtual del proyecto. No es necesario copiar el código dentro de Setup Manager.
+2. Ejecuta:
 
-## Qué verifica
+`py -3.11 -m setup_manager --manifest examples/project_manifest.example.json --check-email`
 
-- `project_id`, nombre, versión de Python y módulos declarados.
-- Versión del intérprete que ejecuta el diagnóstico.
-- Existencia de `.venv` y de `pyvenv.cfg` (sin validar aún paquetes).
-- Existencia de `requirements.txt` (sin instalar paquetes).
-- Presencia básica de archivos de perfil de Email Service en `%LOCALAPPDATA%` (sin abrirlos ni validar su contenido).
-- Oracle Connector y File Manager aparecen como `NOT_CHECKED` hasta tener sus adaptadores.
+3. Si devuelve `SETUP_REQUIRED`, abre la interfaz con:
 
-Los estados `PRESENT` y `NOT_CHECKED` **no significan READY**. V0.1 no certifica una instalación funcional.
+`py -3.11 -m setup_manager --manifest examples/project_manifest.example.json --configure-email`
 
-## Límites y seguridad
+4. Configura únicamente datos de prueba autorizados y guarda. Luego repite `--check-email` y espera `READY`.
 
-- No crea, elimina, copia ni modifica archivos.
-- No instala dependencias, solicita contraseñas ni ejecuta comandos del manifiesto.
-- No abre interfaces gráficas ni Outlook.
-- Solo acepta identificadores de módulos conocidos y un nombre de archivo simple para `requirements_file`.
-- El manifiesto de ejemplo es ilustrativo; los requisitos definitivos de VCB List Report se confirmarán durante la integración.
+El perfil de demostración es `setup_email_demo`; no afecta `vcb_report` ni `prueba_rich`.
 
-## Próximos entregables
+## Contrato del manifiesto
 
-1. V0.2: preparación controlada de `.venv` y dependencias, con diagnóstico previo.
-2. V0.3: integración con Email Service y opciones de modificación de configuración.
-3. V0.4: asistente visual y lanzador por proyecto.
+- `project_id`: identificador estable de la automatización.
+- `project_name`: nombre visible.
+- `python_version`: versión requerida.
+- `requirements_file`: nombre de archivo simple en la raíz del proyecto.
+- `modules`: lista de adaptadores requeridos, por ejemplo `email_service`.
+- `email.variables_registry`: nombre opcional de un JSON de variables en la raíz del proyecto.
 
-**Principio:** entregar un resultado verificable por versión, sin convertir Setup Manager en un instalador empresarial completo antes de terminar VCB List Report.
+## Límites de V0.3
+
+- No instala Email Service automáticamente durante `--check-email` o `--configure-email`.
+- No envía correos ni modifica perfiles de otros proyectos.
+- Conserva la gestión conservadora de `.venv` de V0.2: `--dependencies` muestra un plan y `--dependencies --apply` prepara el entorno solo si no existe.
+- El manifiesto es declarativo y no puede ejecutar comandos arbitrarios.
+- Oracle Connector, File Manager, Credential Service y el asistente visual quedan para integración posterior.
+- Una instalación existente no se considera sana solo porque existe `.venv`; V0.3 aún no comprueba todas las versiones instaladas.
+
+## Siguiente entrega
+
+V0.4: lanzador sencillo y asistente gráfico para que el usuario final no necesite abrir PowerShell. Después, integración con una automatización real.
